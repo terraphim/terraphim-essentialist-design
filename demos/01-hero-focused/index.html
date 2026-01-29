@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terraphim AI - Your Knowledge, Your Control</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=jura:300,400,500,600|alumni-sans-pinstripe:400" rel="stylesheet">
+  <style>
+    :root {
+      --ink-900: #0a0a0a;
+      --ink-700: #2d2d2d;
+      --ink-500: #5c5c5c;
+      --silver-400: #9e9e9e;
+      --silver-200: #d4d4d4;
+      --silver-100: #ebebeb;
+      --silver-50: #f5f5f5;
+      --white: #ffffff;
+      --signal-focus: #1d4ed8;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-24: 6rem;
+
+      --font-display: 'Alumni Sans Pinstripe', system-ui, sans-serif;
+      --font-body: 'Jura', system-ui, sans-serif;
+
+      --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+      --text-base: clamp(0.95rem, 0.9rem + 0.25vw, 1rem);
+      --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+      --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+      --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --text-3xl: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem);
+      --text-4xl: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+      --text-5xl: clamp(3rem, 2.5rem + 3vw, 5rem);
+
+      --duration-instant: 100ms;
+      --duration-quick: 150ms;
+      --duration-standard: 250ms;
+      --duration-deliberate: 400ms;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-subtle: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+      --light-source: rgba(255, 255, 255, 0.5);
+      --shadow-source: rgba(0, 0, 0, 0.5);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+
+      --max-wide-content: 75rem;
+      --container-padding: clamp(1rem, 5vw, 3rem);
+      --min-touch-target: 2.75rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--ink-900);
+      background: var(--silver-50);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .center {
+      max-inline-size: var(--max-wide-content);
+      margin-inline: auto;
+      padding-inline: var(--container-padding);
+    }
+
+    /* Navigation */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--container-padding);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--silver-50);
+    }
+
+    .nav__logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      color: var(--ink-900);
+    }
+
+    .nav__logo svg { width: 2.5rem; height: 2.5rem; }
+
+    .nav__logo-text {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .nav__links {
+      display: flex;
+      gap: var(--space-2);
+      list-style: none;
+    }
+
+    .nav__link {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-700);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color var(--duration-instant), background var(--duration-quick), box-shadow var(--duration-quick);
+    }
+
+    .nav__link::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) 0 0 0;
+      transition: box-shadow var(--duration-quick);
+    }
+
+    .nav__link:hover {
+      color: var(--ink-900);
+      background: var(--silver-100);
+      box-shadow: var(--shadow-source) calc(0.2rem * var(--depth)) calc(0.2rem * var(--depth)) 0.4rem;
+    }
+
+    .nav__link:hover::before {
+      box-shadow: var(--light-source) calc(-0.2rem * var(--depth)) calc(-0.2rem * var(--depth)) 0.4rem;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: var(--space-16);
+    }
+
+    .hero__content {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-12);
+      align-items: center;
+    }
+
+    @media (min-width: 60em) {
+      .hero__content { grid-template-columns: 1.2fr 1fr; }
+    }
+
+    .hero__text { display: flex; flex-direction: column; gap: var(--space-6); }
+
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: var(--text-5xl);
+      font-weight: 400;
+      line-height: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--ink-900);
+    }
+
+    .hero__title span { display: block; color: var(--ink-500); }
+
+    .hero__subtitle {
+      font-size: var(--text-xl);
+      color: var(--ink-700);
+      max-width: 50ch;
+    }
+
+    .hero__cta { display: flex; gap: var(--space-4); margin-top: var(--space-4); }
+
+    /* Stagger reveal */
+    .stagger-reveal > * {
+      opacity: 0;
+      transform: translateY(1rem);
+      animation: reveal-up var(--duration-deliberate) var(--ease-out-expo) forwards;
+    }
+    .stagger-reveal > *:nth-child(1) { animation-delay: 0ms; }
+    .stagger-reveal > *:nth-child(2) { animation-delay: 100ms; }
+    .stagger-reveal > *:nth-child(3) { animation-delay: 200ms; }
+    .stagger-reveal > *:nth-child(4) { animation-delay: 300ms; }
+
+    @keyframes reveal-up {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Visual - Tile Grid */
+    .hero__visual {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      padding: var(--space-8);
+    }
+
+    .tile {
+      --depth: 1;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      aspect-ratio: 1;
+      border-radius: var(--radius-md);
+      background: var(--silver-100);
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      color: var(--ink-700);
+    }
+
+    .tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .tile--large { grid-column: span 2; grid-row: span 2; font-size: var(--text-lg); }
+
+    .up {
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+    }
+    .up::before {
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+    }
+
+    .down {
+      box-shadow: inset var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+    }
+    .down::before {
+      box-shadow: inset var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+    }
+
+    .tile-button {
+      cursor: pointer;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow var(--duration-quick) var(--duration-quick) ease-in;
+    }
+    .tile-button::before {
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow var(--duration-quick) var(--duration-quick) ease-in;
+    }
+    .tile-button:hover {
+      box-shadow: var(--shadow-source) 0 0 0;
+      transition: box-shadow var(--duration-quick) ease-out;
+    }
+    .tile-button:hover::before {
+      box-shadow: var(--light-source) 0 0 0;
+      transition: box-shadow var(--duration-quick) ease-out;
+    }
+
+    .sphere {
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--silver-200), var(--silver-100), var(--silver-400));
+      box-shadow: var(--shadow-source) 0.5rem 0.5rem 1rem;
+    }
+    .sphere::before { display: none; }
+
+    /* Button Tile */
+    .btn-tile {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: 0.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--silver-100);
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font: inherit;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile__inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      min-block-size: var(--min-touch-target);
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: var(--silver-100);
+      color: var(--ink-900);
+      font-weight: 500;
+      box-shadow: inset var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner span,
+    .btn-tile__inner i {
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .btn-tile:hover {
+      box-shadow: var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-out;
+    }
+
+    .btn-tile:hover::before {
+      box-shadow: var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner {
+      box-shadow: inset var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner::before {
+      box-shadow: inset var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner span,
+    .btn-tile:hover .btn-tile__inner i {
+      transform: translateY(0.1516rem);
+    }
+
+    .btn-tile--primary .btn-tile__inner {
+      background: var(--ink-900);
+      color: var(--white);
+    }
+
+    .btn-tile--ghost {
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+    .btn-tile--ghost::before { display: none; }
+    .btn-tile--ghost .btn-tile__inner {
+      background: transparent;
+      box-shadow: none;
+    }
+    .btn-tile--ghost .btn-tile__inner::before { display: none; }
+    .btn-tile--ghost:hover { box-shadow: none; }
+    .btn-tile--ghost:hover .btn-tile__inner {
+      background: var(--silver-200);
+      box-shadow: none;
+    }
+
+    .btn-tile:focus-visible {
+      outline: 2px solid var(--signal-focus);
+      outline-offset: 2px;
+    }
+
+    /* Stats Section */
+    .stats {
+      padding: var(--space-16) 0;
+      background: var(--silver-100);
+    }
+
+    .stats__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-8);
+      text-align: center;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .stat__value {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      color: var(--ink-900);
+    }
+
+    .stat__label {
+      font-size: var(--text-sm);
+      color: var(--ink-500);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Footer */
+    .footer {
+      padding: var(--space-8) var(--container-padding);
+      background: var(--ink-900);
+      color: var(--silver-400);
+    }
+
+    .footer__content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .footer__links {
+      display: flex;
+      gap: var(--space-6);
+      list-style: none;
+    }
+
+    .footer__link {
+      color: var(--silver-400);
+      text-decoration: none;
+      transition: color var(--duration-instant);
+    }
+
+    .footer__link:hover { color: var(--white); }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a href="#" class="nav__logo">
+      <svg viewBox="0 0 100 87" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0L100 87H0L50 0Z" fill="#0a0a0a"/>
+        <path d="M50 15L85 77H15L50 15Z" fill="url(#grad)"/>
+        <path d="M42 35H58V45H52V65H48V45H42V35Z" fill="#0a0a0a"/>
+        <defs>
+          <linearGradient id="grad" x1="50" y1="15" x2="50" y2="77">
+            <stop offset="0%" stop-color="#d4d4d4"/>
+            <stop offset="100%" stop-color="#9e9e9e"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nav__logo-text">Terraphim</span>
+    </a>
+    <ul class="nav__links">
+      <li><a href="#features" class="nav__link">Features</a></li>
+      <li><a href="#docs" class="nav__link">Docs</a></li>
+      <li><a href="#community" class="nav__link">Community</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="center">
+      <div class="hero__content">
+        <div class="hero__text stagger-reveal">
+          <h1 class="hero__title">
+            Your Knowledge
+            <span>Your Control</span>
+          </h1>
+          <p class="hero__subtitle">
+            Privacy-first AI assistant that runs locally.
+            Semantic search across all your repositories.
+            No data leaves your machine.
+          </p>
+          <div class="hero__cta">
+            <a href="#download" class="btn-tile btn-tile--primary">
+              <span class="btn-tile__inner">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span>Download</span>
+              </span>
+            </a>
+            <a href="#demo" class="btn-tile btn-tile--ghost">
+              <span class="btn-tile__inner">
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                <span>Watch demo</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <div class="hero__visual" aria-hidden="true">
+          <div class="tile up">Local</div>
+          <div class="tile down">Search</div>
+          <div class="tile sphere">AI</div>
+          <div class="tile tile--large tile-button">Knowledge<br>Graph</div>
+          <div class="tile up">Private</div>
+          <div class="tile down">Secure</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="center">
+      <div class="stats__grid">
+        <div class="stat">
+          <span class="stat__value">100%</span>
+          <span class="stat__label">Local Processing</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">0</span>
+          <span class="stat__label">Data Shared</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">&lt;2s</span>
+          <span class="stat__label">Boot Time</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">5+</span>
+          <span class="stat__label">Roles Supported</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="center">
+      <div class="footer__content">
+        <span>Terraphim AI - Applied Knowledge Systems</span>
+        <ul class="footer__links">
+          <li><a href="https://github.com/terraphim" class="footer__link"><i class="fa-brands fa-github"></i> GitHub</a></li>
+          <li><a href="https://discord.gg/VPJXB6BGuY" class="footer__link"><i class="fa-brands fa-discord"></i> Discord</a></li>
+          <li><a href="mailto:alex@terraphim.ai" class="footer__link"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

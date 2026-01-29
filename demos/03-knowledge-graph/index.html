@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terraphim AI - Knowledge Graph</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=jura:300,400,500,600|alumni-sans-pinstripe:400" rel="stylesheet">
+  <style>
+    :root {
+      --ink-900: #0a0a0a;
+      --ink-700: #2d2d2d;
+      --ink-500: #5c5c5c;
+      --silver-400: #9e9e9e;
+      --silver-200: #d4d4d4;
+      --silver-100: #ebebeb;
+      --silver-50: #f5f5f5;
+      --white: #ffffff;
+      --signal-focus: #1d4ed8;
+
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-24: 6rem;
+
+      --font-display: 'Alumni Sans Pinstripe', system-ui, sans-serif;
+      --font-body: 'Jura', system-ui, sans-serif;
+
+      --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+      --text-base: clamp(0.95rem, 0.9rem + 0.25vw, 1rem);
+      --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+      --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+      --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --text-3xl: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem);
+      --text-4xl: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+
+      --duration-quick: 150ms;
+      --duration-standard: 250ms;
+      --duration-deliberate: 400ms;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+      --light-source: rgba(255, 255, 255, 0.5);
+      --shadow-source: rgba(0, 0, 0, 0.5);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+
+      --max-wide-content: 75rem;
+      --container-padding: clamp(1rem, 5vw, 3rem);
+      --min-touch-target: 2.75rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--ink-900);
+      background: var(--silver-50);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .center {
+      max-inline-size: var(--max-wide-content);
+      margin-inline: auto;
+      padding-inline: var(--container-padding);
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-6) var(--container-padding);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      color: var(--ink-900);
+    }
+
+    .logo svg { width: 2rem; height: 2rem; }
+
+    .logo__text {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      text-transform: uppercase;
+    }
+
+    /* Hero with Graph Visual */
+    .hero-graph {
+      padding: var(--space-16) 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-12);
+      align-items: center;
+    }
+
+    @media (min-width: 60em) {
+      .hero-graph { grid-template-columns: 1fr 1.2fr; }
+    }
+
+    .hero-graph__text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .hero-graph__title {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      font-weight: 400;
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .hero-graph__subtitle {
+      font-size: var(--text-lg);
+      color: var(--ink-700);
+      max-width: 45ch;
+    }
+
+    /* Graph Visualization */
+    .graph-visual {
+      position: relative;
+      aspect-ratio: 4/3;
+      background: var(--silver-100);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .graph-visual svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Graph Node */
+    .graph-node {
+      --depth: 1;
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--silver-50);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-700);
+      box-shadow: var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.5rem;
+      transition: transform var(--duration-quick), box-shadow var(--duration-quick);
+      cursor: pointer;
+    }
+
+    .graph-node::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.5rem;
+    }
+
+    .graph-node:hover {
+      --depth: 2;
+      transform: scale(1.1);
+    }
+
+    .graph-node--large {
+      width: 6rem;
+      height: 6rem;
+      font-size: var(--text-base);
+    }
+
+    .graph-node--medium {
+      width: 4.5rem;
+      height: 4.5rem;
+    }
+
+    .graph-node--small {
+      width: 3.5rem;
+      height: 3.5rem;
+      font-size: 0.7rem;
+    }
+
+    .graph-node--primary {
+      background: var(--ink-900);
+      color: var(--white);
+    }
+
+    /* Graph Edge */
+    .graph-edge {
+      stroke: var(--silver-400);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .graph-edge--active {
+      stroke: var(--ink-500);
+      stroke-width: 3;
+    }
+
+    /* Explanation Section */
+    .explanation {
+      padding: var(--space-16) 0;
+      background: var(--white);
+    }
+
+    .explanation__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-8);
+    }
+
+    .explanation__item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .explanation__number {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      color: var(--silver-200);
+      line-height: 1;
+    }
+
+    .explanation__title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--ink-900);
+    }
+
+    .explanation__text {
+      color: var(--ink-700);
+      font-size: var(--text-sm);
+    }
+
+    /* Use Cases */
+    .use-cases {
+      padding: var(--space-16) 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-12);
+    }
+
+    .section-header__title {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      text-transform: uppercase;
+    }
+
+    .use-cases__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .use-case {
+      --depth: 1;
+      position: relative;
+      padding: var(--space-6);
+      background: var(--silver-100);
+      border-radius: var(--radius-md);
+      box-shadow: inset var(--shadow-source) calc(0.2rem * var(--depth)) calc(0.2rem * var(--depth)) 0.4rem;
+    }
+
+    .use-case::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset var(--light-source) calc(-0.2rem * var(--depth)) calc(-0.2rem * var(--depth)) 0.4rem;
+      pointer-events: none;
+    }
+
+    .use-case__icon {
+      font-size: var(--text-xl);
+      color: var(--ink-500);
+      margin-bottom: var(--space-3);
+    }
+
+    .use-case__title {
+      font-weight: 600;
+      margin-bottom: var(--space-2);
+    }
+
+    .use-case__text {
+      font-size: var(--text-sm);
+      color: var(--ink-700);
+    }
+
+    /* Button */
+    .btn-tile {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: 0.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--silver-100);
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font: inherit;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile__inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      min-block-size: var(--min-touch-target);
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: var(--silver-100);
+      color: var(--ink-900);
+      font-weight: 500;
+      box-shadow: inset var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner span, .btn-tile__inner i { transition: transform 0.3s ease-in-out; }
+
+    .btn-tile:hover { box-shadow: var(--shadow-source) 0 0 0; transition: box-shadow 0.15s ease-out; }
+    .btn-tile:hover::before { box-shadow: var(--light-source) 0 0 0; transition: box-shadow 0.15s ease-out; }
+    .btn-tile:hover .btn-tile__inner {
+      box-shadow: inset var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+    .btn-tile:hover .btn-tile__inner::before {
+      box-shadow: inset var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+    .btn-tile:hover .btn-tile__inner span, .btn-tile:hover .btn-tile__inner i { transform: translateY(0.1516rem); }
+
+    .btn-tile--primary .btn-tile__inner { background: var(--ink-900); color: var(--white); }
+
+    /* Footer */
+    .footer {
+      padding: var(--space-8) var(--container-padding);
+      background: var(--ink-900);
+      color: var(--silver-400);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header center">
+    <a href="#" class="logo">
+      <svg viewBox="0 0 100 87" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0L100 87H0L50 0Z" fill="#0a0a0a"/>
+        <path d="M50 15L85 77H15L50 15Z" fill="url(#grad)"/>
+        <path d="M42 35H58V45H52V65H48V45H42V35Z" fill="#0a0a0a"/>
+        <defs>
+          <linearGradient id="grad" x1="50" y1="15" x2="50" y2="77">
+            <stop offset="0%" stop-color="#d4d4d4"/>
+            <stop offset="100%" stop-color="#9e9e9e"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="logo__text">Terraphim</span>
+    </a>
+  </header>
+
+  <section class="hero-graph center">
+    <div class="hero-graph__text">
+      <h1 class="hero-graph__title">Knowledge<br>is a Graph</h1>
+      <p class="hero-graph__subtitle">
+        Not a list. Not a folder. A living network of connected concepts that grows smarter with every search.
+      </p>
+      <div style="display: flex; gap: var(--space-4); margin-top: var(--space-4);">
+        <a href="#learn" class="btn-tile btn-tile--primary">
+          <span class="btn-tile__inner">
+            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+            <span>Learn more</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="graph-visual">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+        <!-- Edges -->
+        <line class="graph-edge graph-edge--active" x1="200" y1="150" x2="100" y2="80"/>
+        <line class="graph-edge graph-edge--active" x1="200" y1="150" x2="300" y2="100"/>
+        <line class="graph-edge graph-edge--active" x1="200" y1="150" x2="120" y2="220"/>
+        <line class="graph-edge graph-edge--active" x1="200" y1="150" x2="280" y2="230"/>
+        <line class="graph-edge" x1="100" y1="80" x2="60" y2="130"/>
+        <line class="graph-edge" x1="100" y1="80" x2="150" y2="50"/>
+        <line class="graph-edge" x1="300" y1="100" x2="350" y2="60"/>
+        <line class="graph-edge" x1="300" y1="100" x2="340" y2="160"/>
+        <line class="graph-edge" x1="120" y1="220" x2="70" y2="260"/>
+        <line class="graph-edge" x1="280" y1="230" x2="320" y2="270"/>
+      </svg>
+      <!-- Nodes positioned over SVG -->
+      <div class="graph-node graph-node--large graph-node--primary" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">Search</div>
+      <div class="graph-node graph-node--medium" style="top: 22%; left: 25%;">Rust</div>
+      <div class="graph-node graph-node--medium" style="top: 28%; left: 75%;">WASM</div>
+      <div class="graph-node graph-node--medium" style="top: 70%; left: 30%;">AI</div>
+      <div class="graph-node graph-node--medium" style="top: 75%; left: 70%;">Graph</div>
+      <div class="graph-node graph-node--small" style="top: 40%; left: 15%;">tokio</div>
+      <div class="graph-node graph-node--small" style="top: 12%; left: 38%;">async</div>
+      <div class="graph-node graph-node--small" style="top: 15%; left: 88%;">edge</div>
+      <div class="graph-node graph-node--small" style="top: 50%; left: 85%;">browser</div>
+      <div class="graph-node graph-node--small" style="top: 85%; left: 18%;">LLM</div>
+      <div class="graph-node graph-node--small" style="top: 88%; left: 80%;">nodes</div>
+    </div>
+  </section>
+
+  <section class="explanation" id="learn">
+    <div class="center">
+      <div class="explanation__grid">
+        <div class="explanation__item">
+          <span class="explanation__number">01</span>
+          <h3 class="explanation__title">Build Your Thesaurus</h3>
+          <p class="explanation__text">
+            Import concepts from documents, URLs, or define them manually. Each term becomes a node in your personal knowledge graph.
+          </p>
+        </div>
+        <div class="explanation__item">
+          <span class="explanation__number">02</span>
+          <h3 class="explanation__title">Connect the Dots</h3>
+          <p class="explanation__text">
+            Relationships form automatically as you search. Related concepts cluster together, revealing hidden patterns in your knowledge.
+          </p>
+        </div>
+        <div class="explanation__item">
+          <span class="explanation__number">03</span>
+          <h3 class="explanation__title">Semantic Expansion</h3>
+          <p class="explanation__text">
+            Search for "async" and find "tokio", "futures", and "concurrency". The graph expands your queries with related concepts.
+          </p>
+        </div>
+        <div class="explanation__item">
+          <span class="explanation__number">04</span>
+          <h3 class="explanation__title">Role-Based Context</h3>
+          <p class="explanation__text">
+            Switch roles and the same graph shows different views. An architect sees system patterns, a developer sees implementation details.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="use-cases">
+    <div class="center">
+      <header class="section-header">
+        <h2 class="section-header__title">Where Graphs Shine</h2>
+      </header>
+      <div class="use-cases__grid">
+        <article class="use-case">
+          <div class="use-case__icon"><i class="fa-solid fa-code"></i></div>
+          <h3 class="use-case__title">Code Navigation</h3>
+          <p class="use-case__text">Jump between related functions, types, and modules across your entire codebase.</p>
+        </article>
+        <article class="use-case">
+          <div class="use-case__icon"><i class="fa-solid fa-book"></i></div>
+          <h3 class="use-case__title">Documentation</h3>
+          <p class="use-case__text">Connect specs, ADRs, and wiki pages. Find the design doc that explains that weird edge case.</p>
+        </article>
+        <article class="use-case">
+          <div class="use-case__icon"><i class="fa-solid fa-lightbulb"></i></div>
+          <h3 class="use-case__title">Research</h3>
+          <p class="use-case__text">Map papers, citations, and ideas. Discover connections between disparate fields.</p>
+        </article>
+        <article class="use-case">
+          <div class="use-case__icon"><i class="fa-solid fa-users"></i></div>
+          <h3 class="use-case__title">Team Knowledge</h3>
+          <p class="use-case__text">Share graphs between team members. Build institutional knowledge that survives turnover.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Terraphim AI - Knowledge is a graph, not a list</p>
+  </footer>
+
+</body>
+</html>

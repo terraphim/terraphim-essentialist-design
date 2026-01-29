@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terraphim AI - Features</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=jura:300,400,500,600|alumni-sans-pinstripe:400" rel="stylesheet">
+  <style>
+    :root {
+      --ink-900: #0a0a0a;
+      --ink-700: #2d2d2d;
+      --ink-500: #5c5c5c;
+      --silver-400: #9e9e9e;
+      --silver-200: #d4d4d4;
+      --silver-100: #ebebeb;
+      --silver-50: #f5f5f5;
+      --white: #ffffff;
+      --signal-focus: #1d4ed8;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+
+      --font-display: 'Alumni Sans Pinstripe', system-ui, sans-serif;
+      --font-body: 'Jura', system-ui, sans-serif;
+
+      --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+      --text-base: clamp(0.95rem, 0.9rem + 0.25vw, 1rem);
+      --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+      --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+      --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --text-3xl: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem);
+      --text-4xl: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+
+      --duration-instant: 100ms;
+      --duration-quick: 150ms;
+      --duration-standard: 250ms;
+      --duration-deliberate: 400ms;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-subtle: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+      --light-source: rgba(255, 255, 255, 0.5);
+      --shadow-source: rgba(0, 0, 0, 0.5);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+
+      --max-wide-content: 75rem;
+      --container-padding: clamp(1rem, 5vw, 3rem);
+      --min-touch-target: 2.75rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--ink-900);
+      background: var(--silver-50);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .center {
+      max-inline-size: var(--max-wide-content);
+      margin-inline: auto;
+      padding-inline: var(--container-padding);
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-6) var(--container-padding);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      color: var(--ink-900);
+    }
+
+    .logo svg { width: 2rem; height: 2rem; }
+
+    .logo__text {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Hero - Compact */
+    .hero-compact {
+      padding: var(--space-16) 0;
+      text-align: center;
+    }
+
+    .hero-compact__title {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--ink-900);
+      margin-bottom: var(--space-4);
+    }
+
+    .hero-compact__subtitle {
+      font-size: var(--text-lg);
+      color: var(--ink-700);
+      max-width: 60ch;
+      margin-inline: auto;
+    }
+
+    /* Features Grid */
+    .features {
+      padding: var(--space-16) 0;
+    }
+
+    .features__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: var(--space-6);
+    }
+
+    /* Feature Card */
+    .feature-card {
+      --depth: 2;
+      position: relative;
+      padding: var(--space-8);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+      transition: transform var(--duration-quick) var(--ease-subtle);
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+    }
+
+    .feature-card:hover {
+      --depth: 3;
+      transform: translateY(-4px);
+    }
+
+    .feature-card__icon {
+      --depth: 1;
+      width: 4rem;
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--silver-100);
+      border-radius: var(--radius-sm);
+      color: var(--ink-700);
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-6);
+      box-shadow: inset var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+      position: relative;
+    }
+
+    .feature-card__icon::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+    }
+
+    .feature-card__title {
+      font-size: var(--text-xl);
+      font-weight: 600;
+      color: var(--ink-900);
+      margin-bottom: var(--space-3);
+    }
+
+    .feature-card__description {
+      color: var(--ink-700);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+    }
+
+    .feature-card__list {
+      margin-top: var(--space-4);
+      list-style: none;
+    }
+
+    .feature-card__list li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) 0;
+      font-size: var(--text-sm);
+      color: var(--ink-500);
+    }
+
+    .feature-card__list li i {
+      color: var(--ink-700);
+      font-size: var(--text-sm);
+    }
+
+    /* Highlight Card */
+    .feature-card--highlight {
+      background: var(--ink-900);
+      color: var(--white);
+      grid-column: span 2;
+    }
+
+    @media (max-width: 60em) {
+      .feature-card--highlight { grid-column: span 1; }
+    }
+
+    .feature-card--highlight .feature-card__icon {
+      background: var(--ink-700);
+      color: var(--silver-200);
+      box-shadow: inset rgba(0, 0, 0, 0.7) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+    }
+
+    .feature-card--highlight .feature-card__icon::before {
+      box-shadow: inset rgba(255, 255, 255, 0.1) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+    }
+
+    .feature-card--highlight .feature-card__title { color: var(--white); }
+    .feature-card--highlight .feature-card__description { color: var(--silver-200); }
+    .feature-card--highlight .feature-card__list li { color: var(--silver-400); }
+    .feature-card--highlight .feature-card__list li i { color: var(--silver-200); }
+
+    /* Section Header */
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-12);
+    }
+
+    .section-header__title {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--ink-900);
+      margin-bottom: var(--space-2);
+    }
+
+    .section-header__subtitle {
+      color: var(--ink-500);
+    }
+
+    /* CTA Section */
+    .cta {
+      padding: var(--space-16) 0;
+      background: var(--silver-100);
+      text-align: center;
+    }
+
+    .cta__buttons {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-4);
+      margin-top: var(--space-8);
+      flex-wrap: wrap;
+    }
+
+    /* Button Tile */
+    .btn-tile {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: 0.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--silver-100);
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font: inherit;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile__inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      min-block-size: var(--min-touch-target);
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: var(--silver-100);
+      color: var(--ink-900);
+      font-weight: 500;
+      box-shadow: inset var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner span, .btn-tile__inner i {
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .btn-tile:hover {
+      box-shadow: var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-out;
+    }
+
+    .btn-tile:hover::before {
+      box-shadow: var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner {
+      box-shadow: inset var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner::before {
+      box-shadow: inset var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner span, .btn-tile:hover .btn-tile__inner i {
+      transform: translateY(0.1516rem);
+    }
+
+    .btn-tile--primary .btn-tile__inner {
+      background: var(--ink-900);
+      color: var(--white);
+    }
+
+    .btn-tile:focus-visible {
+      outline: 2px solid var(--signal-focus);
+      outline-offset: 2px;
+    }
+
+    /* Footer */
+    .footer {
+      padding: var(--space-8) var(--container-padding);
+      background: var(--ink-900);
+      color: var(--silver-400);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header center">
+    <a href="#" class="logo">
+      <svg viewBox="0 0 100 87" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0L100 87H0L50 0Z" fill="#0a0a0a"/>
+        <path d="M50 15L85 77H15L50 15Z" fill="url(#grad)"/>
+        <path d="M42 35H58V45H52V65H48V45H42V35Z" fill="#0a0a0a"/>
+        <defs>
+          <linearGradient id="grad" x1="50" y1="15" x2="50" y2="77">
+            <stop offset="0%" stop-color="#d4d4d4"/>
+            <stop offset="100%" stop-color="#9e9e9e"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="logo__text">Terraphim</span>
+    </a>
+  </header>
+
+  <section class="hero-compact">
+    <div class="center">
+      <h1 class="hero-compact__title">Everything You Need</h1>
+      <p class="hero-compact__subtitle">
+        A complete privacy-first AI assistant with semantic search, knowledge graphs, and role-based intelligence.
+      </p>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="center">
+      <div class="features__grid">
+
+        <article class="feature-card feature-card--highlight">
+          <div class="feature-card__icon">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-card__title">Privacy First</h3>
+          <p class="feature-card__description">
+            100% local processing. Your data never leaves your machine. No cloud dependencies, no telemetry, no tracking.
+          </p>
+          <ul class="feature-card__list">
+            <li><i class="fa-solid fa-check"></i> Runs on your hardware</li>
+            <li><i class="fa-solid fa-check"></i> Zero data collection</li>
+            <li><i class="fa-solid fa-check"></i> Works offline</li>
+          </ul>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-card__title">Knowledge Graph</h3>
+          <p class="feature-card__description">
+            Semantic relationships between concepts. Understand context, not just keywords.
+          </p>
+          <ul class="feature-card__list">
+            <li><i class="fa-solid fa-check"></i> Concept mapping</li>
+            <li><i class="fa-solid fa-check"></i> Thesaurus building</li>
+            <li><i class="fa-solid fa-check"></i> Graph traversal</li>
+          </ul>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <i class="fa-solid fa-user-gear" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-card__title">Role-Based Search</h3>
+          <p class="feature-card__description">
+            Different roles, different results. Engineer, architect, product manager - each with tailored search.
+          </p>
+          <ul class="feature-card__list">
+            <li><i class="fa-solid fa-check"></i> 5+ built-in roles</li>
+            <li><i class="fa-solid fa-check"></i> Custom role creation</li>
+            <li><i class="fa-solid fa-check"></i> Context switching</li>
+          </ul>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-card__title">Unified Search</h3>
+          <p class="feature-card__description">
+            Search across all your repositories. Local files, Notion, GitHub, Confluence - one query, all sources.
+          </p>
+          <ul class="feature-card__list">
+            <li><i class="fa-solid fa-check"></i> Multiple haystacks</li>
+            <li><i class="fa-solid fa-check"></i> BM25 ranking</li>
+            <li><i class="fa-solid fa-check"></i> Semantic matching</li>
+          </ul>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-card__title">Local LLM Support</h3>
+          <p class="feature-card__description">
+            Integrate with Ollama and other local models. AI-powered features without cloud dependency.
+          </p>
+          <ul class="feature-card__list">
+            <li><i class="fa-solid fa-check"></i> Ollama integration</li>
+            <li><i class="fa-solid fa-check"></i> Document summarization</li>
+            <li><i class="fa-solid fa-check"></i> Smart descriptions</li>
+          </ul>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-card__title">Firecracker VMs</h3>
+          <p class="feature-card__description">
+            Secure execution in microVMs. Sub-2 second boot times for isolated code execution.
+          </p>
+          <ul class="feature-card__list">
+            <li><i class="fa-solid fa-check"></i> VM sandboxing</li>
+            <li><i class="fa-solid fa-check"></i> Fast boot (&lt;2s)</li>
+            <li><i class="fa-solid fa-check"></i> Resource isolation</li>
+          </ul>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="center">
+      <header class="section-header">
+        <h2 class="section-header__title">Ready to Own Your Knowledge?</h2>
+        <p class="section-header__subtitle">Get started with Terraphim AI today</p>
+      </header>
+      <div class="cta__buttons">
+        <a href="#download" class="btn-tile btn-tile--primary">
+          <span class="btn-tile__inner">
+            <i class="fa-solid fa-download" aria-hidden="true"></i>
+            <span>Download</span>
+          </span>
+        </a>
+        <a href="https://docs.terraphim.ai" class="btn-tile">
+          <span class="btn-tile__inner">
+            <i class="fa-solid fa-book" aria-hidden="true"></i>
+            <span>Documentation</span>
+          </span>
+        </a>
+        <a href="https://github.com/terraphim" class="btn-tile">
+          <span class="btn-tile__inner">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+            <span>GitHub</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Terraphim AI - Built by Applied Knowledge Systems</p>
+  </footer>
+
+</body>
+</html>

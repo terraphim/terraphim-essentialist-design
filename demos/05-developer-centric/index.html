@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terraphim AI - For Developers</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=jura:300,400,500,600|alumni-sans-pinstripe:400|jetbrains-mono:400,500" rel="stylesheet">
+  <style>
+    :root {
+      --ink-900: #0a0a0a;
+      --ink-700: #2d2d2d;
+      --ink-500: #5c5c5c;
+      --silver-400: #9e9e9e;
+      --silver-200: #d4d4d4;
+      --silver-100: #ebebeb;
+      --silver-50: #f5f5f5;
+      --white: #ffffff;
+      --signal-focus: #1d4ed8;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+
+      --font-display: 'Alumni Sans Pinstripe', system-ui, sans-serif;
+      --font-body: 'Jura', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --text-xs: 0.75rem;
+      --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+      --text-base: clamp(0.95rem, 0.9rem + 0.25vw, 1rem);
+      --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+      --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+      --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --text-3xl: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem);
+      --text-4xl: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+
+      --duration-quick: 150ms;
+      --duration-standard: 250ms;
+      --duration-deliberate: 400ms;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+      --light-source: rgba(255, 255, 255, 0.5);
+      --shadow-source: rgba(0, 0, 0, 0.5);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+
+      --max-wide-content: 75rem;
+      --container-padding: clamp(1rem, 5vw, 3rem);
+      --min-touch-target: 2.75rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--ink-900);
+      background: var(--silver-50);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .center {
+      max-inline-size: var(--max-wide-content);
+      margin-inline: auto;
+      padding-inline: var(--container-padding);
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-4) var(--container-padding);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      color: var(--ink-900);
+    }
+
+    .logo svg { width: 2rem; height: 2rem; }
+
+    .logo__text {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      text-transform: uppercase;
+    }
+
+    .header__links {
+      display: flex;
+      gap: var(--space-4);
+      list-style: none;
+    }
+
+    .header__link {
+      color: var(--ink-700);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .header__link:hover { color: var(--ink-900); }
+
+    /* Hero - Terminal Style */
+    .hero-dev {
+      padding: var(--space-16) 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+
+    @media (min-width: 60em) {
+      .hero-dev { grid-template-columns: 1fr 1.2fr; }
+    }
+
+    .hero-dev__text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .hero-dev__title {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 0.9;
+    }
+
+    .hero-dev__subtitle {
+      font-size: var(--text-lg);
+      color: var(--ink-700);
+    }
+
+    .hero-dev__badges {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-top: var(--space-2);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      padding: var(--space-1) var(--space-2);
+      background: var(--silver-100);
+      border-radius: var(--radius-sm);
+      color: var(--ink-700);
+    }
+
+    /* Terminal Window */
+    .terminal {
+      --depth: 2;
+      position: relative;
+      background: var(--ink-900);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+    }
+
+    .terminal__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      background: var(--ink-700);
+    }
+
+    .terminal__dot {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: var(--silver-400);
+    }
+
+    .terminal__dot--red { background: #ef4444; }
+    .terminal__dot--yellow { background: #eab308; }
+    .terminal__dot--green { background: #22c55e; }
+
+    .terminal__title {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--silver-400);
+    }
+
+    .terminal__body {
+      padding: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--silver-200);
+      line-height: 1.6;
+    }
+
+    .terminal__prompt { color: var(--silver-400); }
+    .terminal__command { color: var(--white); }
+    .terminal__output { color: var(--silver-400); }
+    .terminal__highlight { color: #22c55e; }
+
+    /* Code Section */
+    .code-section {
+      padding: var(--space-16) 0;
+      background: var(--silver-100);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-12);
+    }
+
+    .section-header__title {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      text-transform: uppercase;
+    }
+
+    .section-header__subtitle {
+      color: var(--ink-500);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: var(--space-6);
+    }
+
+    /* Code Card */
+    .code-card {
+      --depth: 2;
+      position: relative;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+    }
+
+    .code-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      pointer-events: none;
+    }
+
+    .code-card__header {
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--silver-100);
+    }
+
+    .code-card__title {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: var(--text-sm);
+    }
+
+    .code-card__lang {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--ink-500);
+    }
+
+    .code-card__body {
+      padding: var(--space-4) var(--space-6);
+      background: var(--silver-50);
+    }
+
+    .code-card pre {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      line-height: 1.6;
+      overflow-x: auto;
+      color: var(--ink-700);
+    }
+
+    .code-card__footer {
+      padding: var(--space-3) var(--space-6);
+      font-size: var(--text-sm);
+      color: var(--ink-500);
+    }
+
+    /* Features */
+    .features {
+      padding: var(--space-16) 0;
+    }
+
+    .features__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--space-6);
+    }
+
+    .feature {
+      --depth: 1;
+      position: relative;
+      padding: var(--space-6);
+      background: var(--white);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-source) calc(0.2rem * var(--depth)) calc(0.2rem * var(--depth)) 0.4rem;
+    }
+
+    .feature::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: var(--light-source) calc(-0.2rem * var(--depth)) calc(-0.2rem * var(--depth)) 0.4rem;
+      pointer-events: none;
+    }
+
+    .feature__icon {
+      font-family: var(--font-mono);
+      font-size: var(--text-lg);
+      color: var(--ink-500);
+      margin-bottom: var(--space-3);
+    }
+
+    .feature__title {
+      font-weight: 600;
+      margin-bottom: var(--space-2);
+    }
+
+    .feature__text {
+      font-size: var(--text-sm);
+      color: var(--ink-700);
+    }
+
+    /* Install Section */
+    .install {
+      padding: var(--space-16) 0;
+      background: var(--ink-900);
+      color: var(--white);
+    }
+
+    .install__content {
+      max-width: 50rem;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .install__title {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      text-transform: uppercase;
+      margin-bottom: var(--space-8);
+    }
+
+    .install__options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .install__option {
+      --depth: 1;
+      padding: var(--space-4);
+      background: var(--ink-700);
+      border-radius: var(--radius-sm);
+      text-align: left;
+    }
+
+    .install__option-title {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--silver-400);
+      margin-bottom: var(--space-2);
+    }
+
+    .install__option-code {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--white);
+      word-break: break-all;
+    }
+
+    /* Button */
+    .btn-tile {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: 0.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--silver-100);
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font: inherit;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile__inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      min-block-size: var(--min-touch-target);
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: var(--silver-100);
+      color: var(--ink-900);
+      font-weight: 500;
+      box-shadow: inset var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner span, .btn-tile__inner i { transition: transform 0.3s ease-in-out; }
+
+    .btn-tile:hover { box-shadow: var(--shadow-source) 0 0 0; transition: box-shadow 0.15s ease-out; }
+    .btn-tile:hover::before { box-shadow: var(--light-source) 0 0 0; transition: box-shadow 0.15s ease-out; }
+    .btn-tile:hover .btn-tile__inner {
+      box-shadow: inset var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+    .btn-tile:hover .btn-tile__inner::before {
+      box-shadow: inset var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+    .btn-tile:hover .btn-tile__inner span, .btn-tile:hover .btn-tile__inner i { transform: translateY(0.1516rem); }
+
+    .btn-tile--primary .btn-tile__inner { background: var(--ink-900); color: var(--white); }
+
+    /* Footer */
+    .footer {
+      padding: var(--space-6) var(--container-padding);
+      background: var(--ink-900);
+      border-top: 1px solid var(--ink-700);
+      color: var(--silver-500);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header center">
+    <a href="#" class="logo">
+      <svg viewBox="0 0 100 87" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0L100 87H0L50 0Z" fill="#0a0a0a"/>
+        <path d="M50 15L85 77H15L50 15Z" fill="url(#grad)"/>
+        <path d="M42 35H58V45H52V65H48V45H42V35Z" fill="#0a0a0a"/>
+        <defs>
+          <linearGradient id="grad" x1="50" y1="15" x2="50" y2="77">
+            <stop offset="0%" stop-color="#d4d4d4"/>
+            <stop offset="100%" stop-color="#9e9e9e"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="logo__text">Terraphim</span>
+    </a>
+    <ul class="header__links">
+      <li><a href="https://docs.terraphim.ai" class="header__link">docs</a></li>
+      <li><a href="https://github.com/terraphim" class="header__link">github</a></li>
+      <li><a href="#" class="header__link">api</a></li>
+    </ul>
+  </header>
+
+  <section class="hero-dev center">
+    <div class="hero-dev__text">
+      <h1 class="hero-dev__title">Built for<br>Developers</h1>
+      <p class="hero-dev__subtitle">
+        Rust-powered semantic search with knowledge graphs, local LLM support, and a terminal-first interface.
+      </p>
+      <div class="hero-dev__badges">
+        <span class="badge">rust</span>
+        <span class="badge">wasm</span>
+        <span class="badge">tokio</span>
+        <span class="badge">ollama</span>
+        <span class="badge">mcp</span>
+      </div>
+      <div style="display: flex; gap: var(--space-4); margin-top: var(--space-4);">
+        <a href="#install" class="btn-tile btn-tile--primary">
+          <span class="btn-tile__inner">
+            <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+            <span>Quick Start</span>
+          </span>
+        </a>
+        <a href="https://github.com/terraphim" class="btn-tile">
+          <span class="btn-tile__inner">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+            <span>Source</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal__header">
+        <span class="terminal__dot terminal__dot--red"></span>
+        <span class="terminal__dot terminal__dot--yellow"></span>
+        <span class="terminal__dot terminal__dot--green"></span>
+        <span class="terminal__title">terraphim-agent</span>
+      </div>
+      <div class="terminal__body">
+        <div><span class="terminal__prompt">$</span> <span class="terminal__command">terraphim-agent</span></div>
+        <div class="terminal__output">Terraphim AI v1.0.0</div>
+        <div class="terminal__output">Loading role: Engineer</div>
+        <div>&nbsp;</div>
+        <div><span class="terminal__prompt">></span> <span class="terminal__command">/search async runtime tokio</span></div>
+        <div class="terminal__output">Searching 3 haystacks...</div>
+        <div>&nbsp;</div>
+        <div class="terminal__highlight">  [1] tokio::runtime - Core async runtime</div>
+        <div class="terminal__highlight">  [2] tokio::spawn - Task spawning</div>
+        <div class="terminal__highlight">  [3] tokio::select! - Concurrent tasks</div>
+        <div>&nbsp;</div>
+        <div><span class="terminal__prompt">></span> <span class="terminal__command">/chat summarize result 1</span></div>
+        <div class="terminal__output">Using ollama/llama3.2:3b...</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="code-section">
+    <div class="center">
+      <header class="section-header">
+        <h2 class="section-header__title">API Examples</h2>
+        <p class="section-header__subtitle">// everything you need to get started</p>
+      </header>
+      <div class="code-grid">
+        <article class="code-card">
+          <div class="code-card__header">
+            <h3 class="code-card__title">Search Documents</h3>
+            <span class="code-card__lang">HTTP POST</span>
+          </div>
+          <div class="code-card__body">
+            <pre>curl -X POST localhost:8000/documents/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "async rust"}'</pre>
+          </div>
+          <div class="code-card__footer">Returns ranked documents with BM25 scoring</div>
+        </article>
+
+        <article class="code-card">
+          <div class="code-card__header">
+            <h3 class="code-card__title">Chat Completion</h3>
+            <span class="code-card__lang">HTTP POST</span>
+          </div>
+          <div class="code-card__body">
+            <pre>curl -X POST localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "explain tokio"}'</pre>
+          </div>
+          <div class="code-card__footer">Uses local Ollama for AI responses</div>
+        </article>
+
+        <article class="code-card">
+          <div class="code-card__header">
+            <h3 class="code-card__title">Autocomplete</h3>
+            <span class="code-card__lang">MCP Tool</span>
+          </div>
+          <div class="code-card__body">
+            <pre>{
+  "tool": "autocomplete_terms",
+  "args": {
+    "prefix": "async",
+    "limit": 10
+  }
+}</pre>
+          </div>
+          <div class="code-card__footer">Knowledge graph-powered suggestions</div>
+        </article>
+
+        <article class="code-card">
+          <div class="code-card__header">
+            <h3 class="code-card__title">Switch Roles</h3>
+            <span class="code-card__lang">REPL Command</span>
+          </div>
+          <div class="code-card__body">
+            <pre>> /role Engineer
+Switched to: Engineer
+Haystacks: QueryRs, Ripgrep
+
+> /role Architect
+Switched to: Architect
+Haystacks: ADR, Confluence</pre>
+          </div>
+          <div class="code-card__footer">Context-aware search per role</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="center">
+      <header class="section-header">
+        <h2 class="section-header__title">Why Terraphim?</h2>
+      </header>
+      <div class="features__grid">
+        <article class="feature">
+          <div class="feature__icon"><i class="fa-solid fa-gauge-high"></i></div>
+          <h3 class="feature__title">Rust Performance</h3>
+          <p class="feature__text">Zero-cost abstractions, no garbage collection pauses. Search millions of documents in milliseconds.</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><i class="fa-solid fa-cubes"></i></div>
+          <h3 class="feature__title">WASM Support</h3>
+          <p class="feature__text">Autocomplete runs in the browser. Same codebase, same performance, anywhere.</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><i class="fa-solid fa-robot"></i></div>
+          <h3 class="feature__title">Local LLMs</h3>
+          <p class="feature__text">Ollama integration out of the box. AI-powered features without cloud dependency.</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><i class="fa-solid fa-plug"></i></div>
+          <h3 class="feature__title">MCP Protocol</h3>
+          <p class="feature__text">Integrate with Claude, Cursor, and other AI tools via Model Context Protocol.</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><i class="fa-solid fa-terminal"></i></div>
+          <h3 class="feature__title">TUI Interface</h3>
+          <p class="feature__text">Full-featured REPL with slash commands. Never leave your terminal.</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><i class="fa-solid fa-fire"></i></div>
+          <h3 class="feature__title">Firecracker VMs</h3>
+          <p class="feature__text">Secure code execution in microVMs. Sub-2 second boot times.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="install" id="install">
+    <div class="center">
+      <div class="install__content">
+        <h2 class="install__title">Get Started</h2>
+        <div class="install__options">
+          <div class="install__option">
+            <div class="install__option-title">cargo</div>
+            <div class="install__option-code">cargo install terraphim</div>
+          </div>
+          <div class="install__option">
+            <div class="install__option-title">homebrew</div>
+            <div class="install__option-code">brew install terraphim/tap/terraphim</div>
+          </div>
+          <div class="install__option">
+            <div class="install__option-title">docker</div>
+            <div class="install__option-code">docker run -it terraphim/terraphim</div>
+          </div>
+          <div class="install__option">
+            <div class="install__option-title">source</div>
+            <div class="install__option-code">git clone github.com/terraphim/terraphim-ai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>terraphim-ai // built with rust // mit license</p>
+  </footer>
+
+</body>
+</html>

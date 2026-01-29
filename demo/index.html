@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alex - Terraphim.ai</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=jura:300,400,500,600|alumni-sans-pinstripe:400" rel="stylesheet">
+  <style>
+    /* ========================================
+       TERRAPHIM ESSENTIALIST DESIGN TOKENS
+       ======================================== */
+    :root {
+      /* Colors - oklch for perceptual uniformity */
+      --ink-900: #0a0a0a;
+      --ink-700: #2d2d2d;
+      --ink-500: #5c5c5c;
+      --silver-400: #9e9e9e;
+      --silver-200: #d4d4d4;
+      --silver-100: #ebebeb;
+      --silver-50: #f5f5f5;
+      --white: #ffffff;
+      --signal-focus: #1d4ed8;
+
+      /* Spacing - 8px grid */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-24: 6rem;
+
+      /* Typography */
+      --font-display: 'Alumni Sans Pinstripe', system-ui, sans-serif;
+      --font-body: 'Jura', system-ui, sans-serif;
+
+      /* Fluid type */
+      --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+      --text-base: clamp(0.95rem, 0.9rem + 0.25vw, 1rem);
+      --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+      --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+      --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --text-3xl: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem);
+      --text-4xl: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+
+      /* Timing */
+      --duration-instant: 100ms;
+      --duration-quick: 150ms;
+      --duration-standard: 250ms;
+      --duration-deliberate: 400ms;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-subtle: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+      /* Neumorphic */
+      --light-source: rgba(255, 255, 255, 0.5);
+      --shadow-source: rgba(0, 0, 0, 0.5);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+
+      /* Layout */
+      --max-content-width: 72ch;
+      --max-wide-content: 75rem;
+      --container-padding: clamp(1rem, 5vw, 3rem);
+      --min-touch-target: 2.75rem;
+    }
+
+    /* ========================================
+       BASE RESET
+       ======================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--ink-900);
+      background: var(--silver-50);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ========================================
+       LAYOUT UTILITIES
+       ======================================== */
+    .center {
+      box-sizing: content-box;
+      max-inline-size: var(--max-content-width);
+      margin-inline: auto;
+      padding-inline: var(--container-padding);
+    }
+
+    .center[data-wide] {
+      max-inline-size: var(--max-wide-content);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--stack-gap, var(--space-4));
+    }
+
+    .stack[data-gap="tight"] { --stack-gap: var(--space-2); }
+    .stack[data-gap="loose"] { --stack-gap: var(--space-8); }
+
+    .cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--cluster-gap, var(--space-4));
+      align-items: center;
+    }
+
+    .cover {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 100vh;
+      padding: var(--space-4);
+    }
+
+    .cover > .cover-centered {
+      margin-block: auto;
+    }
+
+    /* ========================================
+       NAVIGATION (Neumorphic Pills)
+       ======================================== */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-8);
+      padding: var(--space-4) var(--container-padding);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--silver-50);
+    }
+
+    .nav__logo {
+      display: flex;
+      align-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .nav__logo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .nav__links {
+      display: flex;
+      gap: var(--space-2);
+      list-style: none;
+    }
+
+    /* Neumorphic pill nav links */
+    .nav__link {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-700);
+      text-decoration: none;
+      font-weight: 500;
+      transition:
+        color var(--duration-instant),
+        background var(--duration-quick),
+        box-shadow var(--duration-quick);
+    }
+
+    .nav__link::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) 0 0 0;
+      transition: box-shadow var(--duration-quick);
+    }
+
+    .nav__link:hover {
+      color: var(--ink-900);
+      background: var(--silver-100);
+      box-shadow:
+        var(--shadow-source)
+        calc(0.2rem * var(--depth))
+        calc(0.2rem * var(--depth))
+        0.4rem;
+    }
+
+    .nav__link:hover::before {
+      box-shadow:
+        var(--light-source)
+        calc(-0.2rem * var(--depth))
+        calc(-0.2rem * var(--depth))
+        0.4rem;
+    }
+
+    /* Active state: pressed/inset */
+    .nav__link--active {
+      background: var(--silver-100);
+      box-shadow:
+        inset var(--shadow-source)
+        calc(0.15rem * var(--depth))
+        calc(0.15rem * var(--depth))
+        0.3rem;
+    }
+
+    .nav__link--active::before {
+      box-shadow:
+        inset var(--light-source)
+        calc(-0.15rem * var(--depth))
+        calc(-0.15rem * var(--depth))
+        0.3rem;
+    }
+
+    .nav__link:focus-visible {
+      outline: 2px solid var(--signal-focus);
+      outline-offset: 2px;
+    }
+
+    /* ========================================
+       HERO SECTION
+       ======================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: var(--space-16);
+    }
+
+    .hero__content {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+
+    @media (min-width: 50em) {
+      .hero__content {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .hero__text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      font-weight: 400;
+      line-height: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--ink-900);
+    }
+
+    .hero__subtitle {
+      font-size: var(--text-lg);
+      color: var(--ink-700);
+      max-width: 50ch;
+    }
+
+    .hero__cta {
+      display: flex;
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    /* Stagger reveal animation */
+    .stagger-reveal > * {
+      opacity: 0;
+      transform: translateY(0.5rem);
+      animation: reveal-up var(--duration-deliberate) var(--ease-out-expo) forwards;
+    }
+
+    .stagger-reveal > *:nth-child(1) { animation-delay: 0ms; }
+    .stagger-reveal > *:nth-child(2) { animation-delay: 75ms; }
+    .stagger-reveal > *:nth-child(3) { animation-delay: 150ms; }
+    .stagger-reveal > *:nth-child(4) { animation-delay: 225ms; }
+
+    @keyframes reveal-up {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========================================
+       NEUMORPHIC TILES (Hero Visual)
+       ======================================== */
+    .tiles-display {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-4);
+      padding: var(--space-8);
+    }
+
+    .tile {
+      --depth: 1;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 6rem;
+      height: 6rem;
+      border-radius: var(--radius-md);
+      background: var(--silver-100);
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 0.9;
+      color: var(--ink-700);
+    }
+
+    .tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .tile--circle {
+      border-radius: 50%;
+    }
+
+    .tile--circle::before {
+      border-radius: 50%;
+    }
+
+    .tile--large {
+      width: 8rem;
+      height: 8rem;
+    }
+
+    .padded {
+      padding: 0.25rem;
+    }
+
+    /* Raised (up) */
+    .up {
+      box-shadow:
+        var(--shadow-source)
+        calc(0.33rem * var(--depth))
+        calc(0.33rem * var(--depth))
+        0.6rem;
+    }
+
+    .up::before {
+      box-shadow:
+        var(--light-source)
+        calc(-0.33rem * var(--depth))
+        calc(-0.33rem * var(--depth))
+        0.6rem;
+    }
+
+    /* Inset (down) */
+    .down {
+      box-shadow:
+        inset var(--shadow-source)
+        calc(0.25rem * var(--depth))
+        calc(0.25rem * var(--depth))
+        0.6rem;
+    }
+
+    .down::before {
+      box-shadow:
+        inset var(--light-source)
+        calc(-0.25rem * var(--depth))
+        calc(-0.25rem * var(--depth))
+        0.6rem;
+    }
+
+    /* Interactive button tile */
+    .tile-button {
+      cursor: pointer;
+      box-shadow:
+        var(--shadow-source)
+        calc(0.33rem * var(--depth))
+        calc(0.33rem * var(--depth))
+        0.6rem;
+      transition: box-shadow var(--duration-quick) var(--duration-quick) ease-in;
+    }
+
+    .tile-button::before {
+      box-shadow:
+        var(--light-source)
+        calc(-0.33rem * var(--depth))
+        calc(-0.33rem * var(--depth))
+        0.6rem;
+      transition: box-shadow var(--duration-quick) var(--duration-quick) ease-in;
+    }
+
+    .tile-button > .tile {
+      box-shadow: inset var(--shadow-source) 0 0 0;
+      transition: box-shadow var(--duration-quick) ease-in;
+    }
+
+    .tile-button > .tile::before {
+      box-shadow: inset var(--light-source) 0 0 0;
+      transition: box-shadow var(--duration-quick) ease-in;
+    }
+
+    .tile-button span {
+      transition: transform var(--duration-standard) ease-in-out;
+    }
+
+    .tile-button:hover {
+      box-shadow: var(--shadow-source) 0 0 0;
+    }
+
+    .tile-button:hover::before {
+      box-shadow: var(--light-source) 0 0 0;
+    }
+
+    .tile-button:hover > .tile {
+      box-shadow:
+        inset var(--shadow-source)
+        calc(0.25rem * var(--depth))
+        calc(0.25rem * var(--depth))
+        0.6rem;
+    }
+
+    .tile-button:hover > .tile::before {
+      box-shadow:
+        inset var(--light-source)
+        calc(-0.25rem * var(--depth))
+        calc(-0.25rem * var(--depth))
+        0.6rem;
+    }
+
+    .tile-button:hover span {
+      transform: translateY(2px);
+    }
+
+    /* Sphere variants */
+    .sphere {
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 40% 40%,
+        var(--light-source),
+        transparent,
+        var(--shadow-source)
+      );
+      box-shadow:
+        var(--shadow-source) 0.33rem 0.33rem 0.6rem;
+    }
+
+    .sphere::before {
+      display: none;
+    }
+
+    /* ========================================
+       TILE BUTTON (Exact original pattern)
+       ======================================== */
+    .btn-tile {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: 0.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--silver-100);
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font: inherit;
+
+      /* Outer shell: raised */
+      box-shadow:
+        var(--shadow-source)
+        calc(0.33rem * var(--depth))
+        calc(0.33rem * var(--depth))
+        0.6rem;
+      /* Return: 150ms delay before transition */
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow:
+        var(--light-source)
+        calc(-0.33rem * var(--depth))
+        calc(-0.33rem * var(--depth))
+        0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    /* Inner tile - starts flat */
+    .btn-tile__inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      min-block-size: var(--min-touch-target);
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: var(--silver-100);
+      color: var(--ink-900);
+      font-weight: 500;
+
+      /* Starts FLAT (no shadow) */
+      box-shadow: inset var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    /* Text/icon inside */
+    .btn-tile__inner span,
+    .btn-tile__inner i {
+      transition: transform 0.3s ease-in-out;
+    }
+
+    /* HOVER: Outer flattens immediately, inner presses with delay */
+    .btn-tile:hover {
+      box-shadow: var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-out;
+    }
+
+    .btn-tile:hover::before {
+      box-shadow: var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner {
+      box-shadow:
+        inset var(--shadow-source)
+        calc(0.25rem * var(--depth))
+        calc(0.25rem * var(--depth))
+        0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner::before {
+      box-shadow:
+        inset var(--light-source)
+        calc(-0.25rem * var(--depth))
+        calc(-0.25rem * var(--depth))
+        0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+
+    .btn-tile:hover .btn-tile__inner span,
+    .btn-tile:hover .btn-tile__inner i {
+      transform: translateY(0.1516rem);
+    }
+
+    .btn-tile:focus-visible {
+      outline: 2px solid var(--signal-focus);
+      outline-offset: 2px;
+    }
+
+    /* Primary variant: dark inner */
+    .btn-tile--primary .btn-tile__inner {
+      background: var(--ink-900);
+      color: var(--white);
+    }
+
+    /* Ghost variant: transparent outer, no shadows */
+    .btn-tile--ghost {
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    .btn-tile--ghost::before {
+      display: none;
+    }
+
+    .btn-tile--ghost .btn-tile__inner {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .btn-tile--ghost .btn-tile__inner::before {
+      display: none;
+    }
+
+    .btn-tile--ghost:hover {
+      box-shadow: none;
+    }
+
+    .btn-tile--ghost:hover .btn-tile__inner {
+      background: var(--silver-200);
+      box-shadow: none;
+    }
+
+    /* ========================================
+       EXPANDING GALLERY
+       ======================================== */
+    .gallery-section {
+      padding: var(--space-16) 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-8);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--ink-900);
+    }
+
+    .gallery-grid {
+      --grid-cols: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+      display: grid;
+      grid-template-columns: var(--grid-cols);
+      transition: grid-template-columns var(--duration-deliberate) var(--ease-out-expo);
+      counter-reset: gallery-counter;
+      aspect-ratio: 2 / 1;
+    }
+
+    .gallery-grid:has(.gallery-item:nth-child(1):hover) {
+      --grid-cols: 6fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+    }
+    .gallery-grid:has(.gallery-item:nth-child(2):hover) {
+      --grid-cols: 1fr 1fr 1fr 6fr 1fr 1fr 1fr 1fr 1fr;
+    }
+    .gallery-grid:has(.gallery-item:nth-child(3):hover) {
+      --grid-cols: 1fr 1fr 1fr 1fr 1fr 6fr 1fr 1fr 1fr;
+    }
+    .gallery-grid:has(.gallery-item:nth-child(4):hover) {
+      --grid-cols: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 6fr 1fr;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border: 4px solid var(--silver-50);
+      background-image: var(--bg-img);
+      background-size: 450px 100%;
+      background-position: center;
+      transition: all var(--duration-deliberate) var(--ease-out-expo);
+      border-radius: 0 0 0 30% / 0 0 0 50%;
+      grid-row: 1;
+    }
+
+    .gallery-item:first-child {
+      border-radius: 0 0 0 0 / 0 0 0 200px;
+    }
+
+    .gallery-item:hover,
+    .gallery-item:hover + .gallery-item {
+      border-radius: 0;
+    }
+
+    .gallery-item:nth-child(1) { grid-column: 1 / span 3; }
+    .gallery-item:nth-child(2) { grid-column: 3 / span 3; }
+    .gallery-item:nth-child(3) { grid-column: 5 / span 3; }
+    .gallery-item:nth-child(4) { grid-column: 7 / span 3; }
+
+    .gallery-item::after {
+      content: counter(gallery-counter) ".";
+      counter-increment: gallery-counter;
+      position: absolute;
+      inset-block-start: var(--space-4);
+      inset-inline-start: var(--space-6);
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      color: var(--white);
+      text-shadow: 0 2px 4px var(--shadow-source);
+      scale: 0;
+      transition: scale var(--duration-quick) var(--ease-out-expo);
+    }
+
+    .gallery-item:hover::after {
+      scale: 1;
+    }
+
+    /* Mobile: stack gallery */
+    @media (max-width: 50em) {
+      .gallery-grid {
+        display: flex;
+        flex-direction: column;
+        aspect-ratio: auto;
+        gap: var(--space-2);
+      }
+
+      .gallery-item {
+        aspect-ratio: 16 / 9;
+        border-radius: var(--radius-md);
+      }
+
+      .gallery-item:first-child {
+        border-radius: var(--radius-md);
+      }
+    }
+
+    /* ========================================
+       CARDS SECTION
+       ======================================== */
+    .cards-section {
+      padding: var(--space-16) 0;
+      background: var(--silver-100);
+    }
+
+    .auto-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: var(--space-6);
+    }
+
+    .card {
+      --depth: 2;
+      position: relative;
+      padding: var(--space-6);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      box-shadow:
+        var(--shadow-source)
+        calc(0.33rem * var(--depth))
+        calc(0.33rem * var(--depth))
+        0.6rem;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow:
+        var(--light-source)
+        calc(-0.33rem * var(--depth))
+        calc(-0.33rem * var(--depth))
+        0.6rem;
+    }
+
+    .card__icon {
+      width: 3rem;
+      height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--silver-100);
+      border-radius: var(--radius-sm);
+      color: var(--ink-700);
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-4);
+    }
+
+    .card__title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--ink-900);
+      margin-bottom: var(--space-2);
+    }
+
+    .card__body {
+      color: var(--ink-700);
+      font-size: var(--text-sm);
+    }
+
+    .card--interactive {
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform var(--duration-quick) var(--ease-subtle);
+    }
+
+    .card--interactive:hover {
+      --depth: 4;
+      transform: translateY(-2px);
+    }
+
+    .card--interactive:focus-visible {
+      outline: 2px solid var(--signal-focus);
+      outline-offset: 2px;
+    }
+
+    /* ========================================
+       CONTACT SECTION
+       ======================================== */
+    .contact-section {
+      padding: var(--space-16) 0;
+    }
+
+    .contact-content {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      align-items: start;
+    }
+
+    @media (min-width: 50em) {
+      .contact-content {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .input-label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-700);
+    }
+
+    .input {
+      appearance: none;
+      border: none;
+      font: inherit;
+      --depth: 2;
+      padding: var(--space-3) var(--space-4);
+      min-block-size: var(--min-touch-target);
+      border: 1px solid var(--silver-400);
+      border-radius: var(--radius-sm);
+      background: var(--silver-100);
+      color: var(--ink-900);
+      box-shadow:
+        inset var(--shadow-source)
+        calc(0.25rem * var(--depth))
+        calc(0.25rem * var(--depth))
+        0.6rem;
+      transition: border-color var(--duration-instant);
+    }
+
+    .input::placeholder {
+      color: var(--ink-500);
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--signal-focus);
+    }
+
+    textarea.input {
+      min-block-size: 8rem;
+      resize: vertical;
+    }
+
+    /* ========================================
+       FOOTER
+       ======================================== */
+    .footer {
+      padding: var(--space-8) var(--container-padding);
+      background: var(--ink-900);
+      color: var(--silver-400);
+    }
+
+    .footer__content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .footer__links {
+      display: flex;
+      gap: var(--space-6);
+      list-style: none;
+    }
+
+    .footer__link {
+      color: var(--silver-400);
+      text-decoration: none;
+      transition: color var(--duration-instant);
+    }
+
+    .footer__link:hover {
+      color: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav" aria-label="Main navigation">
+    <a href="#" class="nav__logo" aria-label="Home">
+      <svg viewBox="0 0 100 87" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0L100 87H0L50 0Z" fill="#0a0a0a"/>
+        <path d="M50 15L85 77H15L50 15Z" fill="url(#grad)"/>
+        <path d="M42 35H58V45H52V65H48V45H42V35Z" fill="#0a0a0a"/>
+        <defs>
+          <linearGradient id="grad" x1="50" y1="15" x2="50" y2="77">
+            <stop offset="0%" stop-color="#d4d4d4"/>
+            <stop offset="100%" stop-color="#9e9e9e"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </a>
+    <ul class="nav__links" role="list">
+      <li><a href="#work" class="nav__link">Work</a></li>
+      <li><a href="#services" class="nav__link">Services</a></li>
+      <li><a href="#contact" class="nav__link">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="center" data-wide>
+      <div class="hero__content">
+        <div class="hero__text stagger-reveal">
+          <h1 class="hero__title">Building the<br>Essential</h1>
+          <p class="hero__subtitle">
+            I create focused software that does less, but better.
+            AI-powered systems with disciplined design and flawless execution.
+          </p>
+          <div class="hero__cta">
+            <a href="#contact" class="btn-tile btn-tile--primary">
+              <span class="btn-tile__inner">
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <span>Get in touch</span>
+              </span>
+            </a>
+            <a href="#work" class="btn-tile btn-tile--ghost">
+              <span class="btn-tile__inner">
+                <span>View work</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <div class="tiles-display" aria-hidden="true">
+          <div class="tile up">Up</div>
+          <div class="tile down">Down</div>
+          <div class="tile padded up tile--large">
+            <div class="tile down">Depth</div>
+          </div>
+          <div class="tile tile-button padded">
+            <div class="tile"><span>Press</span></div>
+          </div>
+          <div class="tile tile--circle sphere">AI</div>
+          <div class="tile tile--circle down">Data</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section id="work" class="gallery-section">
+    <div class="center" data-wide>
+      <header class="section-header">
+        <h2 class="section-title">Selected Work</h2>
+      </header>
+      <div class="gallery-grid">
+        <div class="gallery-item" style="--bg-img: url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=600&q=80')"></div>
+        <div class="gallery-item" style="--bg-img: url('https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?w=600&q=80')"></div>
+        <div class="gallery-item" style="--bg-img: url('https://images.unsplash.com/photo-1493397212122-2b85dda8106b?w=600&q=80')"></div>
+        <div class="gallery-item" style="--bg-img: url('https://images.unsplash.com/photo-1524126675694-1efa3488b7c0?w=600&q=80')"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Cards -->
+  <section id="services" class="cards-section">
+    <div class="center" data-wide>
+      <header class="section-header">
+        <h2 class="section-title">Services</h2>
+      </header>
+      <div class="auto-grid">
+        <a href="#contact" class="card card--interactive">
+          <div class="card__icon">
+            <i class="fa-solid fa-brain" aria-hidden="true"></i>
+          </div>
+          <h3 class="card__title">AI Systems</h3>
+          <p class="card__body">
+            Knowledge graphs, semantic search, and intelligent automation.
+            Built with Rust for performance and reliability.
+          </p>
+        </a>
+        <a href="#contact" class="card card--interactive">
+          <div class="card__icon">
+            <i class="fa-solid fa-cube" aria-hidden="true"></i>
+          </div>
+          <h3 class="card__title">WebAssembly</h3>
+          <p class="card__body">
+            Edge computing and browser-native applications.
+            Portable, secure, blazingly fast.
+          </p>
+        </a>
+        <a href="#contact" class="card card--interactive">
+          <div class="card__icon">
+            <i class="fa-solid fa-compass-drafting" aria-hidden="true"></i>
+          </div>
+          <h3 class="card__title">Design Systems</h3>
+          <p class="card__body">
+            Essentialist interfaces that eliminate noise.
+            Every element earns its place.
+          </p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="contact-section">
+    <div class="center" data-wide>
+      <header class="section-header">
+        <h2 class="section-title">Get in Touch</h2>
+      </header>
+      <div class="contact-content">
+        <div class="stack">
+          <p>
+            Have a project that needs focused execution?
+            I work with teams building AI-powered products,
+            knowledge systems, and high-performance web applications.
+          </p>
+          <div class="cluster">
+            <a href="https://github.com/terraphim" class="btn-tile btn-tile--ghost">
+              <span class="btn-tile__inner">
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
+                <span>GitHub</span>
+              </span>
+            </a>
+            <a href="https://linkedin.com" class="btn-tile btn-tile--ghost">
+              <span class="btn-tile__inner">
+                <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
+                <span>LinkedIn</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <form class="stack" action="#" method="post">
+          <div class="input-group">
+            <label for="name" class="input-label">Name</label>
+            <input type="text" id="name" class="input" placeholder="Your name" required>
+          </div>
+          <div class="input-group">
+            <label for="email" class="input-label">Email</label>
+            <input type="email" id="email" class="input" placeholder="you@example.com" required>
+          </div>
+          <div class="input-group">
+            <label for="message" class="input-label">Message</label>
+            <textarea id="message" class="input" placeholder="Tell me about your project" required></textarea>
+          </div>
+          <button type="submit" class="btn-tile btn-tile--primary">
+            <span class="btn-tile__inner">
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              <span>Send message</span>
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="center" data-wide>
+      <div class="footer__content">
+        <span>Terraphim.ai</span>
+        <ul class="footer__links" role="list">
+          <li><a href="#work" class="footer__link">Work</a></li>
+          <li><a href="#services" class="footer__link">Services</a></li>
+          <li><a href="#contact" class="footer__link">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

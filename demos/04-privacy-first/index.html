@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terraphim AI - Privacy First</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=jura:300,400,500,600|alumni-sans-pinstripe:400" rel="stylesheet">
+  <style>
+    :root {
+      --ink-900: #0a0a0a;
+      --ink-700: #2d2d2d;
+      --ink-500: #5c5c5c;
+      --silver-400: #9e9e9e;
+      --silver-200: #d4d4d4;
+      --silver-100: #ebebeb;
+      --silver-50: #f5f5f5;
+      --white: #ffffff;
+      --signal-focus: #1d4ed8;
+
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-24: 6rem;
+
+      --font-display: 'Alumni Sans Pinstripe', system-ui, sans-serif;
+      --font-body: 'Jura', system-ui, sans-serif;
+
+      --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+      --text-base: clamp(0.95rem, 0.9rem + 0.25vw, 1rem);
+      --text-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+      --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+      --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --text-3xl: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem);
+      --text-4xl: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+      --text-5xl: clamp(3rem, 2.5rem + 3vw, 5rem);
+
+      --duration-quick: 150ms;
+      --duration-standard: 250ms;
+      --duration-deliberate: 400ms;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+      --light-source: rgba(255, 255, 255, 0.5);
+      --shadow-source: rgba(0, 0, 0, 0.5);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+
+      --max-wide-content: 75rem;
+      --container-padding: clamp(1rem, 5vw, 3rem);
+      --min-touch-target: 2.75rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--ink-900);
+      background: var(--silver-50);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .center {
+      max-inline-size: var(--max-wide-content);
+      margin-inline: auto;
+      padding-inline: var(--container-padding);
+    }
+
+    /* Dark Header */
+    .header-dark {
+      background: var(--ink-900);
+      padding: var(--space-6) var(--container-padding);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      color: var(--white);
+    }
+
+    .logo svg { width: 2rem; height: 2rem; }
+    .logo svg path:first-child { fill: var(--white); }
+    .logo svg path:last-of-type { fill: var(--silver-400); }
+
+    .logo__text {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      text-transform: uppercase;
+    }
+
+    /* Hero - Full Dark */
+    .hero-dark {
+      background: var(--ink-900);
+      color: var(--white);
+      padding: var(--space-24) 0;
+      text-align: center;
+    }
+
+    .hero-dark__shield {
+      --depth: 2;
+      width: 8rem;
+      height: 8rem;
+      margin: 0 auto var(--space-8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink-700);
+      border-radius: 50%;
+      font-size: 3rem;
+      color: var(--silver-200);
+      position: relative;
+      box-shadow:
+        inset rgba(0, 0, 0, 0.6) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.8rem;
+    }
+
+    .hero-dark__shield::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow:
+        inset rgba(255, 255, 255, 0.1) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.8rem;
+    }
+
+    .hero-dark__title {
+      font-family: var(--font-display);
+      font-size: var(--text-5xl);
+      font-weight: 400;
+      text-transform: uppercase;
+      margin-bottom: var(--space-4);
+    }
+
+    .hero-dark__subtitle {
+      font-size: var(--text-xl);
+      color: var(--silver-400);
+      max-width: 50ch;
+      margin-inline: auto;
+    }
+
+    /* Promises Section */
+    .promises {
+      padding: var(--space-16) 0;
+    }
+
+    .promises__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-6);
+    }
+
+    @media (max-width: 60em) {
+      .promises__grid { grid-template-columns: 1fr; }
+    }
+
+    .promise {
+      --depth: 2;
+      position: relative;
+      padding: var(--space-8);
+      background: var(--white);
+      border-radius: var(--radius-md);
+      text-align: center;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+    }
+
+    .promise::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      pointer-events: none;
+    }
+
+    .promise__icon {
+      font-size: var(--text-3xl);
+      color: var(--ink-700);
+      margin-bottom: var(--space-4);
+    }
+
+    .promise__title {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      text-transform: uppercase;
+      margin-bottom: var(--space-3);
+    }
+
+    .promise__text {
+      color: var(--ink-700);
+      font-size: var(--text-sm);
+    }
+
+    /* Comparison Section */
+    .comparison {
+      padding: var(--space-16) 0;
+      background: var(--silver-100);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-12);
+    }
+
+    .section-header__title {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      text-transform: uppercase;
+    }
+
+    .comparison__table {
+      --depth: 1;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-source) calc(0.2rem * var(--depth)) calc(0.2rem * var(--depth)) 0.4rem;
+    }
+
+    .comparison__row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--silver-100);
+      align-items: center;
+    }
+
+    .comparison__row:last-child { border-bottom: none; }
+
+    .comparison__row--header {
+      background: var(--silver-50);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: var(--text-sm);
+      color: var(--ink-500);
+    }
+
+    .comparison__cell { text-align: center; }
+    .comparison__cell:first-child { text-align: left; }
+
+    .comparison__check {
+      color: var(--ink-700);
+      font-size: var(--text-lg);
+    }
+
+    .comparison__cross {
+      color: var(--silver-400);
+      font-size: var(--text-lg);
+    }
+
+    /* Testimonial Section */
+    .testimonial {
+      padding: var(--space-16) 0;
+    }
+
+    .testimonial__card {
+      --depth: 2;
+      position: relative;
+      max-width: 50rem;
+      margin-inline: auto;
+      padding: var(--space-12);
+      background: var(--white);
+      border-radius: var(--radius-md);
+      text-align: center;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+    }
+
+    .testimonial__card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      pointer-events: none;
+    }
+
+    .testimonial__quote {
+      font-size: var(--text-xl);
+      font-style: italic;
+      color: var(--ink-700);
+      margin-bottom: var(--space-6);
+    }
+
+    .testimonial__quote::before { content: '"'; }
+    .testimonial__quote::after { content: '"'; }
+
+    .testimonial__author {
+      font-weight: 600;
+      color: var(--ink-900);
+    }
+
+    .testimonial__role {
+      font-size: var(--text-sm);
+      color: var(--ink-500);
+    }
+
+    /* CTA Section */
+    .cta-dark {
+      padding: var(--space-16) 0;
+      background: var(--ink-900);
+      color: var(--white);
+      text-align: center;
+    }
+
+    .cta-dark__title {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      text-transform: uppercase;
+      margin-bottom: var(--space-4);
+    }
+
+    .cta-dark__text {
+      color: var(--silver-400);
+      margin-bottom: var(--space-8);
+    }
+
+    .cta-dark__buttons {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    /* Button */
+    .btn-tile {
+      --depth: 1;
+      position: relative;
+      display: inline-flex;
+      padding: 0.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--silver-100);
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font: inherit;
+      box-shadow: var(--shadow-source) calc(0.33rem * var(--depth)) calc(0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: var(--light-source) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-in;
+    }
+
+    .btn-tile__inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      min-block-size: var(--min-touch-target);
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: var(--silver-100);
+      color: var(--ink-900);
+      font-weight: 500;
+      box-shadow: inset var(--shadow-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset var(--light-source) 0 0 0;
+      transition: box-shadow 0.15s ease-in;
+    }
+
+    .btn-tile__inner span, .btn-tile__inner i { transition: transform 0.3s ease-in-out; }
+
+    .btn-tile:hover { box-shadow: var(--shadow-source) 0 0 0; transition: box-shadow 0.15s ease-out; }
+    .btn-tile:hover::before { box-shadow: var(--light-source) 0 0 0; transition: box-shadow 0.15s ease-out; }
+    .btn-tile:hover .btn-tile__inner {
+      box-shadow: inset var(--shadow-source) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+    .btn-tile:hover .btn-tile__inner::before {
+      box-shadow: inset var(--light-source) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+      transition: box-shadow 0.15s 0.15s ease-out;
+    }
+    .btn-tile:hover .btn-tile__inner span, .btn-tile:hover .btn-tile__inner i { transform: translateY(0.1516rem); }
+
+    .btn-tile--dark {
+      background: var(--ink-700);
+    }
+    .btn-tile--dark .btn-tile__inner {
+      background: var(--ink-700);
+      color: var(--white);
+    }
+    .btn-tile--dark::before {
+      box-shadow: rgba(255, 255, 255, 0.1) calc(-0.33rem * var(--depth)) calc(-0.33rem * var(--depth)) 0.6rem;
+    }
+    .btn-tile--dark:hover .btn-tile__inner {
+      box-shadow: inset rgba(0, 0, 0, 0.5) calc(0.25rem * var(--depth)) calc(0.25rem * var(--depth)) 0.6rem;
+    }
+    .btn-tile--dark:hover .btn-tile__inner::before {
+      box-shadow: inset rgba(255, 255, 255, 0.1) calc(-0.25rem * var(--depth)) calc(-0.25rem * var(--depth)) 0.6rem;
+    }
+
+    /* Footer */
+    .footer {
+      padding: var(--space-6) var(--container-padding);
+      background: var(--ink-900);
+      color: var(--silver-500);
+      text-align: center;
+      font-size: var(--text-sm);
+      border-top: 1px solid var(--ink-700);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header-dark">
+    <a href="#" class="logo">
+      <svg viewBox="0 0 100 87" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0L100 87H0L50 0Z" fill="#ffffff"/>
+        <path d="M50 15L85 77H15L50 15Z" fill="#5c5c5c"/>
+        <path d="M42 35H58V45H52V65H48V45H42V35Z" fill="#ffffff"/>
+      </svg>
+      <span class="logo__text">Terraphim</span>
+    </a>
+  </header>
+
+  <section class="hero-dark">
+    <div class="center">
+      <div class="hero-dark__shield">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h1 class="hero-dark__title">Your Data Stays Yours</h1>
+      <p class="hero-dark__subtitle">
+        No cloud. No tracking. No compromise. Terraphim runs entirely on your machine, giving you complete control over your knowledge.
+      </p>
+    </div>
+  </section>
+
+  <section class="promises">
+    <div class="center">
+      <div class="promises__grid">
+        <article class="promise">
+          <div class="promise__icon"><i class="fa-solid fa-server"></i></div>
+          <h3 class="promise__title">Local First</h3>
+          <p class="promise__text">
+            Everything runs on your hardware. Your documents, your searches, your AI - all processed locally without any external calls.
+          </p>
+        </article>
+        <article class="promise">
+          <div class="promise__icon"><i class="fa-solid fa-eye-slash"></i></div>
+          <h3 class="promise__title">Zero Telemetry</h3>
+          <p class="promise__text">
+            No analytics. No usage tracking. No "anonymous" data collection. We don't even know you exist unless you contact us.
+          </p>
+        </article>
+        <article class="promise">
+          <div class="promise__icon"><i class="fa-solid fa-code"></i></div>
+          <h3 class="promise__title">Open Source</h3>
+          <p class="promise__text">
+            Every line of code is auditable. Verify our claims yourself. Trust but verify - or just verify.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="comparison">
+    <div class="center">
+      <header class="section-header">
+        <h2 class="section-header__title">The Difference</h2>
+      </header>
+      <div class="comparison__table">
+        <div class="comparison__row comparison__row--header">
+          <div class="comparison__cell">Feature</div>
+          <div class="comparison__cell">Terraphim</div>
+          <div class="comparison__cell">Cloud AI</div>
+        </div>
+        <div class="comparison__row">
+          <div class="comparison__cell">Data stays on device</div>
+          <div class="comparison__cell"><i class="fa-solid fa-check comparison__check"></i></div>
+          <div class="comparison__cell"><i class="fa-solid fa-xmark comparison__cross"></i></div>
+        </div>
+        <div class="comparison__row">
+          <div class="comparison__cell">Works offline</div>
+          <div class="comparison__cell"><i class="fa-solid fa-check comparison__check"></i></div>
+          <div class="comparison__cell"><i class="fa-solid fa-xmark comparison__cross"></i></div>
+        </div>
+        <div class="comparison__row">
+          <div class="comparison__cell">No subscription required</div>
+          <div class="comparison__cell"><i class="fa-solid fa-check comparison__check"></i></div>
+          <div class="comparison__cell"><i class="fa-solid fa-xmark comparison__cross"></i></div>
+        </div>
+        <div class="comparison__row">
+          <div class="comparison__cell">Zero data collection</div>
+          <div class="comparison__cell"><i class="fa-solid fa-check comparison__check"></i></div>
+          <div class="comparison__cell"><i class="fa-solid fa-xmark comparison__cross"></i></div>
+        </div>
+        <div class="comparison__row">
+          <div class="comparison__cell">Auditable source code</div>
+          <div class="comparison__cell"><i class="fa-solid fa-check comparison__check"></i></div>
+          <div class="comparison__cell"><i class="fa-solid fa-xmark comparison__cross"></i></div>
+        </div>
+        <div class="comparison__row">
+          <div class="comparison__cell">You control updates</div>
+          <div class="comparison__cell"><i class="fa-solid fa-check comparison__check"></i></div>
+          <div class="comparison__cell"><i class="fa-solid fa-xmark comparison__cross"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonial">
+    <div class="center">
+      <div class="testimonial__card">
+        <p class="testimonial__quote">
+          Finally, an AI assistant that respects my data. I can search my private documents without worrying about them ending up in some training dataset.
+        </p>
+        <p class="testimonial__author">Security Engineer</p>
+        <p class="testimonial__role">Fortune 500 Company</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-dark">
+    <div class="center">
+      <h2 class="cta-dark__title">Take Back Control</h2>
+      <p class="cta-dark__text">Download Terraphim and own your knowledge again</p>
+      <div class="cta-dark__buttons">
+        <a href="#download" class="btn-tile">
+          <span class="btn-tile__inner">
+            <i class="fa-solid fa-download" aria-hidden="true"></i>
+            <span>Download</span>
+          </span>
+        </a>
+        <a href="https://github.com/terraphim" class="btn-tile btn-tile--dark">
+          <span class="btn-tile__inner">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+            <span>View Source</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Terraphim AI - Privacy by design, not by policy</p>
+  </footer>
+
+</body>
+</html>
